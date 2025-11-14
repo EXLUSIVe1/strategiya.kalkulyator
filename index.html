@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Narx Kalkulyatori</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #ece9e6, #ffffff);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.container {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+}
+h2 {
+    color: #333;
+    margin-bottom: 20px;
+}
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1em;
+}
+button {
+    background: #007BFF;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+button:hover {
+    background: #0056b3;
+}
+.result {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 1.1em;
+    transition: all 0.3s ease;
+}
+.result.success { color: #155724; background: #d4edda; }
+.result.danger { color: #721c24; background: #f8d7da; }
+.result.neutral { color: #0c5460; background: #d1ecf1; }
+#foiz, #avgTrend { margin-top: 10px; font-weight: normal; font-size: 1em; color: #333; }
+@media (max-width: 500px){
+    .container { padding: 20px; }
+    input { font-size: 0.95em; }
+    button { font-size: 0.95em; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Professional Narx Kalkulyatori</h2>
+    <p>Oldingi narxlarni vergul bilan kiriting (masalan: 4080,4085,4097)</p>
+    <input type="text" id="narxList" placeholder="Narx1,Narx2,Narx3 ...">
+    <button onclick="hisobla()">Hisobla</button>
+
+    <div id="natija" class="result neutral"></div>
+    <div id="avgTrend"></div>
+    <div id="foiz"></div>
+</div>
+
+<script>
+function hisobla() {
+    let input = document.getElementById("narxList").value;
+    let narxlar = input.split(',').map(Number);
+
+    if(narxlar.length < 2 || narxlar.some(isNaN)){
+        document.getElementById("natija").innerText = "Iltimos, kamida 2 ta to‘g‘ri narx kiriting!";
+        document.getElementById("natija").className = "result danger";
+        document.getElementById("avgTrend").innerText = "";
+        document.getElementById("foiz").innerText = "";
+        return;
+    }
+
+    let trendSum = 0;
+    for(let i = 1; i < narxlar.length; i++){
+        trendSum += narxlar[i] - narxlar[i-1];
+    }
+
+    let avgTrend = trendSum / (narxlar.length - 1);
+    let natijaText = "";
+    let natijaClass = "";
+
+    if(avgTrend > 0) { 
+        natijaText = "Kelajakda narx ko‘tarilishi ehtimoli bor 📈"; 
+        natijaClass = "result success";
+    }
+    else if(avgTrend < 0) { 
+        natijaText = "Kelajakda narx tushishi ehtimoli bor 📉"; 
+        natijaClass = "result danger";
+    }
+    else { 
+        natijaText = "Narx o‘zgarmasligi mumkin ⬜"; 
+        natijaClass = "result neutral";
+    }
+
+    document.getElementById("natija").innerText = natijaText;
+    document.getElementById("natija").className = natijaClass;
+
+    document.getElementById("avgTrend").innerText = "O‘rtacha trend: " + avgTrend.toFixed(2);
+    let trendPercent = ((narxlar[narxlar.length-1] - narxlar[0]) / narxlar[0] * 100).toFixed(2);
+    document.getElementById("foiz").innerText = "Umumiy foiz o‘zgarish: " + trendPercent + "%";
+}
+</script>
+
+</body>
+</html>
